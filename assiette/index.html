@@ -139,7 +139,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--brass);outlin
   <header>
     <div class="eyebrow">Posture du cavalier · hors cheval</div>
     <h1>Assiette à pied</h1>
-    <p class="lede">Séances guidées pour la stabilité du buste, une jambe sous le corps et un bassin mobile. Suivez le programme A → B → C : la prochaine séance vous est proposée, le minuteur enchaîne tout seul.</p>
+    <p class="lede">Séances guidées pour la stabilité du buste, une jambe sous le corps et un bassin mobile. Suivez le programme A → B → C → D : la prochaine séance vous est proposée, le minuteur enchaîne tout seul.</p>
   </header>
 
   <div class="stats" id="stats"></div>
@@ -306,17 +306,58 @@ const NEWEX={
    {cap:"Inspirez 4 temps, expirez 6",f:{p:[64,84],c:[82,72],n:[100,84],h:[112,82],k1:[52,66],f1:[40,88],e1:[92,72],w1:[80,74]},x:[{ar:[82,66,82,52]}]}]}]
 };
 BLOCKS.forEach(b=>b.ex.push(...(NEWEX[b.id]||[])));
+/* v3 : hanches & bassin (nouveau bloc), mains douces, dissociation, corde à sauter, ischio-jambiers */
+const HANCHES={id:"hanches",name:"Hanches et bassin",goal:"Un bassin mobile, des hanches libres",ex:[
+ {n:"Cercles de hanches debout",ty:"dy",mv:"Mains sur les hanches, dessinez de grands cercles avec le bassin, dans un sens puis dans l'autre.",d:40,c:"Les épaules et les genoux restent tranquilles : seul le bassin tourne. Priorité n°1 du cavalier.",pl:[
+  {cap:"Debout, mains sur les hanches",front:true,f:{n:[80,24],h:[80,14],p:[80,52],k1:[70,70],f1:[68,88],k2:[90,70],f2:[92,88],e1:[66,38],w1:[72,50],e2:[94,38],w2:[88,50]},x:[{txt:[8,14,"de face"]}]},
+  {cap:"Grands cercles du bassin, deux sens",front:true,f:{n:[80,24],h:[80,14],p:[80,52],k1:[70,70],f1:[68,88],k2:[90,70],f2:[92,88],e1:[66,38],w1:[72,50],e2:[94,38],w2:[88,50]},x:[{txt:[8,14,"de face"]},{arc:"M60 52 A20 8 0 1 0 100 52"}]}]},
+ {n:"Bascule du bassin assis",ty:"dy",mv:"Assis sur une chaise ou un ballon, basculez le bassin vers l'avant puis vers l'arrière, épaules immobiles.",d:45,c:"C'est le mouvement exact de l'assiette qui suit le cheval : le bassin bouge, le buste reste calme.",pl:[
+  {cap:"Assis, dos neutre, buste grand",f:{p:[72,68],n:[72,40],h:[72,31],k1:[94,70],f1:[94,88],t1:[104,88],e1:[74,52],w1:[78,62]},x:[{step:[58,70,30,18]}]},
+  {cap:"Basculez avant / arrière, épaules fixes",f:{p:[72,68],c:[68,54],n:[72,40],h:[72,31],k1:[94,70],f1:[94,88],t1:[104,88],e1:[74,52],w1:[78,62]},x:[{step:[58,70,30,18]},{ar:[50,52,44,62]},{ar:[44,74,50,82]}]}]},
+ {n:"Marche des ischions",ty:"dy",mv:"Assis au sol jambes devant, avancez fesse après fesse sur 1 à 2 mètres, puis reculez.",d:40,c:"Buste grand, sans s'aider des mains : vous apprenez à dissocier les deux côtés du bassin.",pl:[
+  {cap:"Assis au sol, jambes devant, buste grand",f:{p:[66,80],n:[66,50],h:[66,41],k1:[92,76],f1:[112,82],t1:[118,78],e1:[70,62],w1:[76,74]}},
+  {cap:"Avancez fesse après fesse, puis reculez",f:{p:[76,80],n:[76,50],h:[76,41],k1:[102,76],f1:[122,82],t1:[128,78],e1:[80,62],w1:[86,74]},x:[{ar:[128,58,148,58]}]}]},
+ {n:"Essuie-glaces",ty:"dy",mv:"Sur le dos, genoux pliés, bras en croix : laissez tomber les genoux d'un côté, revenez, puis de l'autre.",d:45,c:"Les deux épaules restent collées au sol. Délie le bas du dos et les hanches.",pl:[
+  {cap:"Dos au sol, genoux pliés, bras écartés",f:{p:[64,84],n:[100,84],h:[112,82],k1:[54,62],f1:[42,84],e1:[92,84],w1:[80,84]}},
+  {cap:"Genoux d'un côté, épaules au sol",f:{p:[64,84],n:[100,84],h:[112,82],k1:[38,72],f1:[30,84],k2:[42,76],f2:[34,86],e1:[92,84],w1:[80,84]},x:[{arc:"M54 56 Q38 56 32 68"}]}]},
+ {n:"Pigeon au sol",ty:"st",mv:"Tibia avant plié au sol, jambe arrière tendue : penchez le buste vers l'avant et tenez.",d:40,s:true,c:"Étire profondément la hanche. Ne forcez pas : le poids du corps suffit.",pl:[
+  {cap:"Tibia avant posé, jambe arrière tendue",f:{p:[70,78],n:[78,48],h:[80,39],k1:[92,80],f1:[76,86],k2:[48,84],f2:[24,86],t2:[20,88],e1:[88,60],w1:[98,72]}},
+  {cap:"Penchez le buste vers l'avant, tenez",f:{p:[70,78],n:[92,58],h:[98,51],k1:[92,80],f1:[76,86],k2:[48,84],f2:[24,86],t2:[20,88],e1:[104,68],w1:[112,80]},x:[{ar:[104,38,118,48]}]}]},
+ {n:"Accroupi du cavalier",ty:"st",mv:"Descendez en accroupi complet, talons au sol, genoux ouverts : tenez la position en respirant.",d:30,c:"Tenez-vous à un meuble si besoin. Ouvre hanches et chevilles — la posture du cavalier au sol.",pl:[
+  {cap:"Debout, pieds largeur de selle",f:STAND},
+  {cap:"Accroupi complet, talons au sol, tenez",f:{p:[72,70],n:[76,40],h:[78,31],k1:[94,70],f1:[82,88],t1:[94,88],e1:[88,52],w1:[98,62]},x:[{ar:[48,42,48,64]}]}]}]};
+const NEWEX3={
+ jambes:[
+  {n:"Corde à sauter (sautillements)",ty:"dy",mv:"Petits bonds souples sur place, avec ou sans corde, réception genoux fléchis.",d:45,c:"Réception moelleuse, talons qui frôlent le sol à chaque bond : rythme et mollets élastiques.",pl:[
+   {cap:"Debout, coudes près du corps",f:{...STAND,e1:[88,40],w1:[96,48]}},
+   {cap:"Petits bonds, réception genoux fléchis",f:{p:[80,44],n:[80,18],h:[80,9],k1:[84,62],f1:[80,76],t1:[90,74],e1:[88,32],w1:[96,40]},x:[{ar:[56,84,56,66]}]}]}],
+ equilibre:[
+  {n:"Verres d'eau (mains douces)",ty:"dy",mv:"Un verre à moitié plein dans chaque main : marchez puis fléchissez les jambes sans renverser.",d:45,c:"Coudes souples, épaules basses : les mains restent calmes quand le corps bouge — la main du cavalier.",pl:[
+   {cap:"Debout, un verre dans chaque main",front:true,f:{n:[80,24],h:[80,14],p:[80,52],k1:[70,70],f1:[68,88],k2:[90,70],f2:[92,88],e1:[62,40],w1:[56,50],e2:[98,40],w2:[104,50]},x:[{txt:[8,14,"de face"]},{step:[52,42,8,8]},{step:[100,42,8,8]}]},
+   {cap:"Fléchissez : les verres ne bougent pas",front:true,f:{n:[80,32],h:[80,22],p:[80,60],k1:[68,74],f1:[66,88],k2:[92,74],f2:[94,88],e1:[62,46],w1:[56,50],e2:[98,46],w2:[104,50]},x:[{txt:[8,14,"de face"]},{step:[52,42,8,8]},{step:[100,42,8,8]},{dash:[40,50,120,50]}]}]},
+  {n:"Cercle et carré (dissociation)",ty:"dy",mv:"Une main dessine un cercle dans l'air, l'autre un carré, en même temps. Puis changez de main.",d:40,c:"Le jeu de l'indépendance des aides : chaque main vit sa vie, le buste reste tranquille.",pl:[
+   {cap:"Main gauche : cercle · main droite : carré",front:true,f:{n:[80,26],h:[80,16],p:[80,54],k1:[70,72],f1:[68,88],k2:[90,72],f2:[92,88],e1:[62,38],w1:[50,40],e2:[98,38],w2:[110,40]},x:[{txt:[8,14,"de face"]},{arc:"M42 36 A8 8 0 1 0 58 36"},{dash:[102,28,118,28]},{dash:[118,28,118,44]},{dash:[118,44,102,44]},{dash:[102,44,102,28]}]},
+   {cap:"Changez de main sans vous arrêter",front:true,f:{n:[80,26],h:[80,16],p:[80,54],k1:[70,72],f1:[68,88],k2:[90,72],f2:[92,88],e1:[62,38],w1:[50,40],e2:[98,38],w2:[110,40]},x:[{txt:[8,14,"de face"]},{arc:"M102 36 A8 8 0 1 0 118 36"},{dash:[42,28,58,28]},{dash:[58,28,58,44]},{dash:[58,44,42,44]},{dash:[42,44,42,28]}]}]}],
+ etirements:[
+  {n:"Étirement des ischio-jambiers",ty:"st",mv:"Talon posé sur un support bas, jambe tendue : basculez le buste vers l'avant, dos plat, et tenez.",d:30,s:true,c:"Dos plat, bascule depuis les hanches. Des ischios souples laissent le bassin suivre le mouvement.",pl:[
+   {cap:"Talon sur un support bas, jambe tendue",f:{n:[62,26],h:[62,17],p:[62,54],k1:[64,72],f1:[62,88],t1:[72,88],k2:[88,62],f2:[106,66],t2:[114,62],e1:[64,40],w1:[68,52]},x:[{step:[100,62,26,26]}]},
+   {cap:"Basculez le buste, dos plat, tenez",f:{n:[84,40],h:[92,36],p:[64,56],k1:[66,72],f1:[64,88],t1:[74,88],k2:[90,62],f2:[106,66],t2:[114,62],e1:[92,50],w1:[100,60]},x:[{step:[100,62,26,26]},{ar:[98,22,110,32]}]}]}]
+};
+BLOCKS.splice(1,0,HANCHES);
+BLOCKS.forEach(b=>b.ex.push(...(NEWEX3[b.id]||[])));
+
 
 /* Programme en 3 séances A → B → C, la suivante est proposée automatiquement */
 const EXN={};BLOCKS.forEach(b=>b.ex.forEach(e=>{EXN[e.n]=e}));
 const PROG=[
  {sid:"A",name:"Séance A · Gainage et dos",goal:"Buste stable, dos tonique",names:["Planche sur les avant-bras","Planche latérale","Bird-dog","Dead bug","Superman","Position banane","Planche, touchers d'épaule","Anti-rotation à l'élastique","Pont fessier"]},
- {sid:"B",name:"Séance B · Jambes et équilibre",goal:"Jambe sous le corps, assiette profonde",names:["Squat lent","Chaise contre un mur","Montées sur pointes, descente du talon","Équilibre en suspension","Fente latérale","Fente arrière lente","Clamshell (ouverture de genou)","Unipodal, yeux fermés","Ballon : pieds décollés","Trot enlevé simulé","Mains fixes au trot simulé"]},
- {sid:"C",name:"Séance C · Souplesse et coordination",goal:"Hanches libres, regard et mains indépendants",names:["Chat-vache","Ballon : cercles de bassin","Rotations du buste sur ballon","Marche talon-pointe","Fléchisseurs de hanche","Papillon des adducteurs","Mollets contre le mur","Mobilité de cheville au mur","Étirement des pectoraux","Ouverture thoracique","Respiration abdominale"]}
+ {sid:"B",name:"Séance B · Jambes et équilibre",goal:"Jambe sous le corps, assiette profonde",names:["Squat lent","Chaise contre un mur","Montées sur pointes, descente du talon","Équilibre en suspension","Fente latérale","Fente arrière lente","Clamshell (ouverture de genou)","Unipodal, yeux fermés","Ballon : pieds décollés","Trot enlevé simulé","Mains fixes au trot simulé","Verres d'eau (mains douces)","Corde à sauter (sautillements)"]},
+ {sid:"C",name:"Séance C · Souplesse et coordination",goal:"Hanches libres, regard et mains indépendants",names:["Chat-vache","Ballon : cercles de bassin","Rotations du buste sur ballon","Marche talon-pointe","Cercle et carré (dissociation)","Étirement des ischio-jambiers","Fléchisseurs de hanche","Papillon des adducteurs","Mollets contre le mur","Mobilité de cheville au mur","Étirement des pectoraux","Ouverture thoracique","Respiration abdominale"]},
+ {sid:"D",name:"Séance D · Hanches et bassin",goal:"Un bassin mobile qui suit le cheval",names:["Cercles de hanches debout","Bascule du bassin assis","Marche des ischions","Essuie-glaces","Pigeon au sol","Accroupi du cavalier","Fléchisseurs de hanche","Papillon des adducteurs"]}
 ];
 PROG.forEach(p=>{p.id=p.sid;p.blocks=[{name:p.name,goal:p.goal,ex:p.names.map(n=>EXN[n]).filter(Boolean)}];if(p.blocks[0].ex.length!==p.names.length)console.warn("Programme "+p.sid+" : exercice introuvable")});
-function lastProg(){const h=history();for(let i=h.length-1;i>=0;i--){if(h[i].sid&&"ABC".includes(h[i].sid))return h[i]}return null}
-function nextProg(){const l=lastProg();return l?PROG[("ABC".indexOf(l.sid)+1)%3]:PROG[0]}
+function lastProg(){const h=history();for(let i=h.length-1;i>=0;i--){if(h[i].sid&&"ABCD".includes(h[i].sid))return h[i]}return null}
+function nextProg(){const l=lastProg();return l?PROG[("ABCD".indexOf(l.sid)+1)%PROG.length]:PROG[0]}
 const fmtDay=t=>new Date(t).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"});
 
 
@@ -382,7 +423,7 @@ function renderHome(){
   const card=(s,cls,badge)=>{const nEx=s.blocks.reduce((a,b)=>a+b.ex.length,0);const b=document.createElement("button");b.className="session"+cls;
     b.innerHTML=`<h2>${badge?`<span class="badge">${badge}</span>`:""}${s.name}</h2><span class="go" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><span class="meta">${s.goal} · ${nEx} exercices · ${fmtMin(totalSec(s.blocks))}</span>`;
     b.setAttribute("aria-label",`Lancer ${s.name}, ${fmtMin(totalSec(s.blocks))}`);b.onclick=()=>start(s);box.appendChild(b)};
-  head("Programme A → B → C",lp?`Dernière séance : <b>${lp.sid}</b> le ${fmtDay(lp.d)}. La suivante vous est proposée.`:"Commencez par la séance A, puis enchaînez B et C.");
+  head("Programme A → B → C → D",lp?`Dernière séance : <b>${lp.sid}</b> le ${fmtDay(lp.d)}. La suivante vous est proposée.`:"Commencez par la séance A, puis enchaînez B, C et D.");
   card(nxt," full","👉 Séance proposée");
   PROG.filter(p=>p!==nxt).forEach(p=>{const n=history().filter(x=>x.sid===p.sid&&x.d>wk).length;card(p,"",n?"✓ faite cette semaine":"")});
   head("Autres séances","");
