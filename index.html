@@ -162,6 +162,17 @@ h2.page-title{font-size:1.55rem;margin-bottom:4px;line-height:1.3}
 /* reconstruction */
 .recon-intro{background:var(--accent-soft);border-radius:10px;padding:14px 18px;margin-bottom:18px;font-size:.9rem}
 .train-bar{background:var(--accent-soft);border-radius:10px;padding:12px 18px;margin-bottom:16px;font-size:.9rem}
+.train-wrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+.train-wrap>.card{margin-bottom:0}
+@media(max-width:1100px){.train-wrap{grid-template-columns:minmax(0,1fr)}}
+.train-mode{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.train-hist{position:sticky;top:12px;max-height:calc(100vh - 40px);overflow:auto;padding:12px 12px 6px}
+.train-hist table{width:100%;border-collapse:collapse;font-size:.82rem}
+.train-hist td{border-top:1px solid var(--line,#e3e6ea);padding:6px 4px;vertical-align:top}
+.train-hist .en{font-weight:600;cursor:pointer}
+.train-hist .fr{color:#24425e;font-style:italic}
+.rev-input{width:100%;min-height:74px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line,#cfd5db);font:inherit;font-size:1rem;resize:vertical;box-sizing:border-box}
+.rev-ok{color:#1f6f50}.rev-miss{background:#fde2e2;color:#9b2c2c;border-radius:3px;padding:0 2px}.rev-extra{text-decoration:line-through;color:#9b2c2c}
 .zen-head{display:flex;align-items:center;gap:16px;background:var(--accent-soft);border-radius:12px;padding:16px 18px;margin-bottom:16px}
 .zen-head .kanji{font-size:2.5rem;line-height:1;color:var(--accent-dark);flex:0 0 auto}
 .zen-head .romaji{font-weight:800;font-size:1.1rem;color:var(--accent-dark)}
@@ -828,26 +839,119 @@ function getTrain(n){
   const total=chap(n).entrainement.length; const cp=cprog(view.formation,n);
   let s;
   if(cp.train&&Array.isArray(cp.train.order)&&cp.train.order.length===total)
-    s={order:cp.train.order.slice(),pos:cp.train.pos||0,correct:cp.train.correct||0,answered:cp.train.answered||0,sel:null,checked:false};
+    s={order:cp.train.order.slice(),pos:cp.train.pos||0,correct:cp.train.correct||0,answered:cp.train.answered||0,sel:null,checked:false,mode:cp.train.mode||'qcm',rc:cp.train.rc||0,ra:cp.train.ra||0,hist:Array.isArray(cp.train.hist)?cp.train.hist.slice():[]};
   else { s={order:shuffleArr([...Array(total).keys()]),pos:0,correct:0,answered:0,sel:null,checked:false}; }
   trainSessions[k]=s; persistTrain(n,s); return s;
 }
-function persistTrain(n,s){ const cp=cprog(view.formation,n); cp.train={order:s.order,pos:s.pos,correct:s.correct,answered:s.answered}; saveStore(); }
+function persistTrain(n,s){ const cp=cprog(view.formation,n); cp.train={order:s.order,pos:s.pos,correct:s.correct,answered:s.answered,mode:s.mode||'qcm',rc:s.rc||0,ra:s.ra||0,hist:(s.hist||[]).slice(-400)}; saveStore(); }
+// v72 : thème (FR → EN) + tableau des phrases déjà vues
+let s_histErr=false;
+function trainLog(s,qi,ok,mode){ s.hist=s.hist||[]; s.hist.push({i:qi,ok:ok?1:0,m:mode==='rev'?'r':'q'}); if(s.hist.length>400) s.hist=s.hist.slice(-400); }
+function trainSetMode(n,m){ const s=getTrain(n); if(s.mode===m) return; s.mode=m; s.sel=null; s.checked=false; s.pron=null; s.typed=''; s.rev=null; s_tr=false; persistTrain(n,s); render(); }
+function revNorm(t){
+  t=String(t||"").toLowerCase().replace(/[’‘`]/g,"'");
+  t=t.replace(/\bwon't\b/g,"will not").replace(/\bcan't\b/g,"can not").replace(/\bcannot\b/g,"can not").replace(/\bshan't\b/g,"shall not")
+     .replace(/n't\b/g," not").replace(/'ll\b/g," will").replace(/'re\b/g," are").replace(/'ve\b/g," have").replace(/'m\b/g," am").replace(/'d\b/g," would")
+     .replace(/\b(it|that|there|what|here|he|she|who|where)'s\b/g,"$1 is").replace(/\blet's\b/g,"let us");
+  t=t.replace(/(\d)[,\s](\d{3})/g,"$1$2").replace(/[^a-z0-9'€%\s-]/g," ").replace(/-/g," ");
+  return t.split(/\s+/).filter(Boolean).map(w=>w.replace(/^'+|'+$/g,"").replace(/is(e|ed|es|ing|ation)$/,"iz$1").replace(/our$/,"or")).filter(Boolean);
+}
+function revLev(a,b){ if(a===b) return 0; const m=a.length,n=b.length; if(Math.abs(m-n)>2) return 9; let p=[...Array(n+1).keys()]; for(let i=1;i<=m;i++){ const q=[i]; for(let j=1;j<=n;j++) q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=q; } return p[n]; }
+function revEq(a,b){ return a===b || (b.length>=5 && revLev(a,b)<=1); }
+function revCompare(typed,target){
+  const A=revNorm(typed), B=revNorm(target); const m=A.length,n=B.length;
+  const L=Array.from({length:m+1},()=>new Array(n+1).fill(0));
+  for(let i=m-1;i>=0;i--) for(let j=n-1;j>=0;j--) L[i][j]=revEq(A[i],B[j])?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const tgtOk=new Array(n).fill(false), extra=[]; let i=0,j=0;
+  while(i<m&&j<n){ if(revEq(A[i],B[j])){ tgtOk[j]=true; i++; j++; } else if(L[i+1][j]>=L[i][j+1]){ extra.push(A[i]); i++; } else j++; }
+  while(i<m) extra.push(A[i++]);
+  const score=(m+n)?Math.round(200*L[0][0]/(m+n)):0;
+  const missing=B.filter((w,k)=>!tgtOk[k]);
+  return {score,ok:score>=90,missing,extra,tgtOk};
+}
+function revTarget(c,s){ const q=c.entrainement[s.order[s.pos]]; const say=trainSayText(q); return {q,say,fr:say?enTr(say):""}; }
+function revCheck(n){ const s=getTrain(n),c=chap(n); if(s.checked) return; const ta=document.getElementById('revIn'); if(ta) s.typed=ta.value; if(!String(s.typed||"").trim()) return;
+  const t=revTarget(c,s); s.rev=revCompare(s.typed,t.say); s.checked=true; s.ra=(s.ra||0)+1; if(s.rev.ok) s.rc=(s.rc||0)+1; trainLog(s,s.order[s.pos],s.rev.ok,'rev'); persistTrain(n,s); render(); }
+function revGiveUp(n){ const s=getTrain(n),c=chap(n); if(s.checked) return; const ta=document.getElementById('revIn'); s.typed=ta?ta.value:""; const t=revTarget(c,s); s.rev=Object.assign(revCompare(s.typed,t.say),{ok:false,gave:true}); s.checked=true; s.ra=(s.ra||0)+1; trainLog(s,s.order[s.pos],false,'rev'); persistTrain(n,s); render(); }
+function revMarked(say,rv){
+  // surligne dans la phrase modèle les mots manquants ou mal écrits
+  let k=0; return String(say).split(/\s+/).map(w=>{ const parts=revNorm(w); let bad=false; parts.forEach(()=>{ if(rv.tgtOk[k]===false) bad=true; k++; }); return bad?`<span class="rev-miss">${esc(w)}</span>`:`<span class="rev-ok">${esc(w)}</span>`; }).join(" ");
+}
+function renderReverse(c,s){
+  const total=c.entrainement.length;
+  // n'affiche que les questions qui ont une phrase anglaise traduite
+  let guard=0; while(s.pos<total && !revTarget(c,s).fr && guard++<total){ s.pos++; }
+  if(s.pos>=total){ persistTrain(c.numero,s); return null; }
+  const t=revTarget(c,s); const pc=Math.round(s.pos/total*100); const acc=s.ra?Math.round((s.rc||0)/s.ra*100):null;
+  let h=`<div class="quiz-progress"><span>Phrase ${s.pos+1} / ${total}</span>
+      <div class="progress-track"><div class="progress-fill" style="width:${pc}%"></div></div>
+      <span>${acc!=null?`Réussite ${acc}%`:"—"}</span></div>
+    <div style="font-size:.85rem;color:var(--muted);margin-bottom:4px">Traduisez en anglais :</div>
+    <div class="q-text">🇫🇷 ${esc(t.fr)}</div>
+    <textarea id="revIn" class="rev-input" ${s.checked?'disabled':''} autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" placeholder="Écrivez la phrase en anglais…" oninput="getTrain(${c.numero}).typed=this.value" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();revCheck(${c.numero})}">${esc(s.typed||"")}</textarea>`;
+  if(s.checked){
+    const rv=s.rev||{score:0,ok:false,missing:[],extra:[],tgtOk:[]};
+    const head=rv.gave?'👀 Réponse affichée':rv.ok?(rv.score>=99?'✅ Parfait !':`✅ Très proche (${rv.score} %)`):`❌ Pas encore (${rv.score} %)`;
+    h+=`<div class="explain ${rv.ok?'good':'bad'}" style="margin-top:10px"><b>${head}</b>
+      <div style="margin-top:6px">Réponse attendue : ${revMarked(t.say,rv)}</div>
+      ${!rv.ok&&rv.extra.length?`<div style="margin-top:4px;font-size:.88rem">En trop ou différent dans votre réponse : ${rv.extra.map(w=>`<span class="rev-extra">${esc(w)}</span>`).join(" ")}</div>`:""}
+      <div style="margin-top:6px;font-size:.88rem;color:var(--muted)">Point travaillé : ${esc(t.q.explication)}</div></div>
+    ${pronBox(c.numero,s,t.say)}
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <button class="btn ghost sm" onclick="setView('chap',${c.numero},'quiz')">Arrêter & passer au quiz</button>
+      <button class="btn" onclick="trainNext(${c.numero})">${s.pos+1<total?'Phrase suivante →':'Voir le bilan 🏁'}</button></div>`;
+  } else {
+    h+=`<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn ghost sm" onclick="revGiveUp(${c.numero})">👀 Je ne sais pas</button>
+      <button class="btn" onclick="revCheck(${c.numero})">Vérifier</button></div>
+      <div style="font-size:.75rem;color:var(--muted);margin-top:6px">Entrée = vérifier · les contractions (I'll, don't…) et l'orthographe britannique ou américaine sont acceptées.</div>`;
+  }
+  return h;
+}
+function renderTrainHist(c,s){
+  const en=F().id==="english"; const H=(s.hist||[]).slice().reverse();
+  const seen=new Set(); const rows=[];
+  H.forEach(e=>{ if(seen.has(e.i)) return; seen.add(e.i); const tries=H.filter(x=>x.i===e.i); rows.push({i:e.i,ok:e.ok,n:tries.length,bad:tries.filter(x=>!x.ok).length}); });
+  const list=s_histErr?rows.filter(r=>r.bad):rows;
+  const errN=rows.filter(r=>r.bad).length;
+  let h=`<div class="card train-hist"><div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
+    <b>📋 Phrases déjà vues (${rows.length})</b>
+    ${errN?`<button class="btn ghost sm" onclick="s_histErr=!s_histErr;render()">${s_histErr?'Tout afficher':`❌ Erreurs (${errN})`}</button>`:""}</div>`;
+  if(!list.length) return h+`<p style="font-size:.85rem;color:var(--muted);margin:8px 0">${rows.length?'Aucune erreur : bravo.':'Les phrases apparaîtront ici au fur et à mesure de l\'entraînement.'}</p></div>`;
+  h+=`<table><tbody>`;
+  list.forEach(r=>{ const q=c.entrainement[r.i]; if(!q) return; const say=en?trainSayText(q):""; const fr=say?enTr(say):"";
+    const mark=r.ok?'✅':'❌'; const extra=r.n>1?`<div style="font-size:.7rem;color:var(--muted)">${r.n} passages${r.bad?` · ${r.bad} erreur${r.bad>1?'s':''}`:''}</div>`:"";
+    h+= say ? `<tr><td style="width:22px">${mark}</td><td><div class="en" data-say="${escA(say)}" onclick="trainSay(this.dataset.say,1)" title="Écouter">🔊 ${esc(say)}</div>${fr?`<div class="fr">${esc(fr)}</div>`:""}${extra}</td></tr>`
+            : `<tr><td style="width:22px">${mark}</td><td><div>${esc(q.question)}</div><div class="fr">→ ${esc(q.options[q.bonne])}</div>${extra}</td></tr>`;
+  });
+  return h+`</tbody></table></div>`;
+}
 function renderTraining(c){
+  const _tw=renderTrainingMain(c); const s=getTrain(c.numero);
+  return `<div class="train-wrap"><div>${_tw}</div>${renderTrainHist(c,s)}</div>`;
+}
+function renderTrainingMain(c){
   const s=getTrain(c.numero); const qs=c.entrainement; const total=qs.length;
   const acc=s.answered?Math.round(s.correct/s.answered*100):null;
   if(s.pos>=total){
     return `<div class="card quiz-result"><div style="font-size:2.2rem">🏁</div>
       <div class="big">${acc!=null?acc+" %":"—"}</div>
-      <p>Entraînement terminé : ${s.correct}/${s.answered} bonnes réponses sur les ${total} questions.</p>
+      <p>Entraînement terminé : ${s.correct}/${s.answered} bonnes réponses sur les ${total} questions.${s.ra?` Thème : ${s.rc||0}/${s.ra} phrases réussies.`:""}</p>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
         <button class="btn ghost" onclick="trainRestart(${c.numero})">🔄 Recommencer (nouvel ordre)</button>
         <button class="btn green" onclick="setView('chap',${c.numero},'quiz')">✅ Passer au quiz</button>
       </div></div>`;
   }
+  const isEn=F().id==="english"; const mode=isEn?(s.mode||'qcm'):'qcm';
+  const modeBar=isEn?`<div class="train-mode"><button class="btn ${mode==='qcm'?'':'ghost'} sm" onclick="trainSetMode(${c.numero},'qcm')">🔘 QCM</button><button class="btn ${mode==='rev'?'':'ghost'} sm" onclick="trainSetMode(${c.numero},'rev')">✍️ Thème : du français vers l'anglais</button></div>`:"";
+  if(mode==='rev'){
+    const body=renderReverse(c,s);
+    if(body!==null) return `<div class="train-bar">✍️ <b>Thème</b> — lisez la phrase en français et écrivez-la en anglais. L'app compare mot à mot et surligne ce qui manque.</div>${modeBar}<div class="card">${body}</div>`;
+    return renderTrainingMain(c);
+  }
   const q=qs[s.order[s.pos]]; const pc=Math.round(s.pos/total*100);
   let h=`<div class="train-bar">🏋️ <b>Entraînement libre</b> — feedback immédiat, non noté. Enchaînez les questions pour vous rôder avant le quiz.</div>
-  <div class="card">
+  ${modeBar}<div class="card">
     <div class="quiz-progress"><span>Question ${s.pos+1} / ${total}</span>
       <div class="progress-track"><div class="progress-fill" style="width:${pc}%"></div></div>
       <span>${acc!=null?`Réussite ${acc}%`:"—"}</span></div>
@@ -1099,9 +1203,9 @@ function pronBox(n,s,say){
   return h+`</div>`;
 }
 function trainSelect(i){ const s=getTrain(view.chap); if(s.checked)return; s.sel=i; render(); }
-function trainCheck(n){ const s=getTrain(n),c=chap(n); if(s.sel==null||s.checked)return; s.checked=true; s.answered++; if(s.sel===c.entrainement[s.order[s.pos]].bonne)s.correct++; persistTrain(n,s); render(); }
-function trainNext(n){ const s=getTrain(n); try{ if(pronRec) pronRec.abort(); }catch(e){} s.pos++; s.sel=null; s.checked=false; s.pron=null; s_tr=false; persistTrain(n,s); render(); }
-function trainRestart(n){ const total=chap(n).entrainement.length; const s={order:shuffleArr([...Array(total).keys()]),pos:0,correct:0,answered:0,sel:null,checked:false}; trainSessions[view.formation+"-t-"+n]=s; persistTrain(n,s); render(); }
+function trainCheck(n){ const s=getTrain(n),c=chap(n); if(s.sel==null||s.checked)return; s.checked=true; s.answered++; const qi=s.order[s.pos]; const ok=s.sel===c.entrainement[qi].bonne; if(ok)s.correct++; trainLog(s,qi,ok,'qcm'); persistTrain(n,s); render(); }
+function trainNext(n){ const s=getTrain(n); try{ if(pronRec) pronRec.abort(); }catch(e){} s.pos++; s.sel=null; s.checked=false; s.pron=null; s_tr=false; s.typed=''; s.rev=null; persistTrain(n,s); render(); }
+function trainRestart(n){ const total=chap(n).entrainement.length; const old=getTrain(n); const s={order:shuffleArr([...Array(total).keys()]),pos:0,correct:0,answered:0,sel:null,checked:false,mode:old.mode||'qcm',rc:0,ra:0,hist:old.hist||[]}; trainSessions[view.formation+"-t-"+n]=s; persistTrain(n,s); render(); }
 
 // ---- reconstruction ----
 function renderRecon(c){
@@ -3040,7 +3144,7 @@ function render(){
 }
 $("#burger").addEventListener("click",()=>{ $("#sidebar").classList.toggle("open"); document.body.classList.toggle("menu-open"); });
 $("#overlay").addEventListener("click",closeMenu);
-const APP_VERSION="v71";
+const APP_VERSION="v72";
 const APP_DATE="23 décembre 2026";
 function showVersionBadge(){
   try{
