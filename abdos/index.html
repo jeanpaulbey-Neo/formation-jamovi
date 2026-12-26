@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F5D46">
+<meta name="description" content="Abdos débutant — programme progressif de 8 semaines, exercices illustrés et séances minutées">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<title>Abdos débutant</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#F2F4EF; --surface:#FFFFFF; --fg:#1B2A22; --muted:#5D6D63; --line:#DCE3DC;
+  --main:#2F5D46; --main-soft:#E1ECE4; --accent:#B5632B; --accent-soft:#F6E5D8; --ok:#1f6f50;
+  --far:#9DB3A6;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0E1511; --surface:#17211B; --fg:#E7EEE9; --muted:#93A499; --line:#26332B;
+  --main:#73B38F; --main-soft:#1C2E24; --accent:#E08E55; --accent-soft:#33251B; --ok:#73B38F; --far:#4C6457; color-scheme:dark}}
+html,body{margin:0;height:100%}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.45}
+.wrap{max-width:680px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left)) 48px;display:flex;flex-direction:column;gap:18px}
+a.back{align-self:flex-start;color:var(--main);text-decoration:none;font-weight:600;font-size:.9rem;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px}
+h1{font-size:1.9rem;line-height:1.1;margin:0}
+h2{font-size:1.2rem;margin:0}
+.lede{color:var(--muted);margin:6px 0 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--main-soft);color:var(--main);border-radius:999px;padding:5px 12px;font-size:.85rem;font-weight:600}
+.chip.a{background:var(--accent-soft);color:var(--accent)}
+.tabs{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;position:sticky;top:6px;z-index:5}
+.tabs button{flex:1;border:0;background:none;color:var(--fg);font:inherit;font-size:.92rem;font-weight:600;padding:9px 4px;border-radius:9px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--main);color:var(--bg)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.next{border:2px solid var(--main)}
+.next .go{margin-top:12px;width:100%;border:0;border-radius:12px;background:var(--main);color:var(--bg);font:inherit;font-weight:700;font-size:1.05rem;padding:14px;cursor:pointer}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.phase{margin-top:4px}
+.phase h3{margin:0 0 2px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--main)}
+.phase p{margin:0 0 8px;color:var(--muted);font-size:.88rem}
+.week{display:grid;grid-template-columns:62px repeat(3,1fr);gap:6px;align-items:center;margin-bottom:6px}
+.week b{font-size:.85rem;color:var(--muted)}
+.sess{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;padding:8px 4px;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;text-align:center}
+.sess.done{background:var(--main-soft);border-color:var(--main);color:var(--main)}
+.sess.cur{border:2px solid var(--accent)}
+.exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.ex{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;text-align:left;font:inherit;color:var(--fg)}
+.ex svg{width:100%;height:auto;display:block;background:var(--bg);border-radius:10px}
+.ex h4{margin:8px 0 2px;font-size:1rem}
+.ex .lvl{font-size:.75rem;font-weight:700;color:var(--accent)}
+.fig{width:100%;height:auto;display:block}
+.fig .floor{stroke:var(--line);stroke-width:2}
+.fig .near{stroke:var(--main);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.fig .far{stroke:var(--far);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.fig .head{fill:var(--main)}
+.fig .arrow{stroke:var(--accent);stroke-width:2.5;fill:none;stroke-linecap:round}
+ul.tight{margin:6px 0 0;padding-left:20px}
+ul.tight li{margin:3px 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.modal .sheet{background:var(--surface);color:var(--fg);width:100%;max-width:680px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom))}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:8px 14px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer}
+.btn.main{background:var(--main);border-color:var(--main);color:var(--bg)}
+.settings{display:flex;flex-direction:column;gap:10px}
+.settings label{display:flex;gap:10px;align-items:center;font-size:.92rem}
+.settings input{width:20px;height:20px;accent-color:var(--main)}
+.steps{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.steps li{display:flex;justify-content:space-between;gap:10px;font-size:.9rem;border-bottom:1px dashed var(--line);padding-bottom:5px}
+.steps li span:last-child{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.warn{background:var(--accent-soft);border-radius:12px;padding:12px 14px;font-size:.9rem}
+/* lecteur plein écran */
+.player{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-left)) calc(16px + env(safe-area-inset-bottom))}
+.ptop{display:flex;align-items:center;gap:10px}
+.pbar{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--main);width:0}
+.pmain{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;max-width:560px;margin:0 auto;width:100%}
+.phase-lbl{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--main)}
+.player.rest .phase-lbl{color:var(--accent)}
+.pname{font-size:1.6rem;font-weight:700;line-height:1.15}
+.ptime{font-size:4.2rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.player.rest .ptime{color:var(--accent)}
+.pfig{width:100%;max-width:440px}
+.pcue{color:var(--muted);font-size:.95rem;min-height:2.6em}
+.pctrl{display:flex;gap:10px;justify-content:center}
+.pctrl button{width:60px;height:60px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-size:1.4rem;cursor:pointer}
+.pctrl button.play{width:76px;height:76px;background:var(--main);color:var(--bg);border:0;font-size:1.8rem}
+.done-box{text-align:center}
+.done-box .big{font-size:3rem}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <a class="back" href="../">← Formations</a>
+  <header>
+    <h1>Abdos débutant</h1>
+    <p class="lede">Programme progressif de 8 semaines, 3 séances de 11 à 21 minutes par semaine. Chaque exercice est illustré et chaque séance est minutée.</p>
+  </header>
+  <div class="chips" id="chips"></div>
+  <nav class="tabs" role="tablist">
+    <button data-tab="plan" aria-pressed="true">📅 Plan</button>
+    <button data-tab="ex" aria-pressed="false">🧍 Exercices</button>
+    <button data-tab="tips" aria-pressed="false">💡 Conseils</button>
+  </nav>
+  <section id="tab-plan"></section>
+  <section id="tab-ex" hidden></section>
+  <section id="tab-tips" hidden></section>
+</div>
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
+<div class="player" id="player" hidden></div>
+
+<script>
+"use strict";
+// ---------- squelette (vue de profil) ----------
+// points : h tête, s épaule, m milieu du dos (courbe), p bassin, e1/w1 coude/main côté proche, e2/w2 côté éloigné, k1/f1 genou/pied proche, k2/f2 éloigné
+const FLOOR=100;
+function P(o){ const r=Object.assign({},o); if(!r.m) r.m=[(r.s[0]+r.p[0])/2,(r.s[1]+r.p[1])/2];
+  ["e","w","k","f"].forEach(j=>{ if(r[j]){ r[j+"1"]=r[j+"1"]||r[j]; r[j+"2"]=r[j+"2"]||r[j]; delete r[j]; } }); return r; }
+// poses de base
+const SUP=P({h:[46,92],s:[60,96],p:[100,96],e:[80,98],w:[100,98],k:[118,74],f:[136,98]});            // allongé genoux pliés
+const TABLE=P({h:[46,92],s:[60,96],p:[100,96],e:[80,98],w:[100,98],k:[100,70],f:[124,70]});          // jambes en table
+const QUAD=P({h:[46,58],s:[60,64],p:[100,64],e:[60,82],w:[60,98],k:[100,90],f:[126,98]});            // quadrupédie
+const PLK_G=P({h:[47,71],s:[60,76],p:[98,86],e:[60,98],w:[80,98],k:[122,98],f:[142,88]});           // planche sur genoux
+const PLK=P({h:[42,72],s:[55,76],p:[95,83],e:[55,98],w:[75,98],k:[121,90],f:[147,97]});            // planche complète
+const LAT_G=P({h:[52,64],s:[60,76],p:[96,88],e1:[60,98],w1:[80,98],e2:[78,80],w2:[95,87],k:[120,98],f:[132,98]});
+const LAT=P({h:[52,64],s:[60,76],p:[98,86],e1:[60,98],w1:[80,98],e2:[78,78],w2:[97,84],k:[122,92],f:[147,98]});
+const HIGH=P({h:[46,64],s:[60,70],p:[100,78],e:[60,84],w:[60,98],k:[124,86],f:[148,96]});           // planche bras tendus
+const SEAT=P({h:[72,52],s:[80,64],p:[100,96],e:[92,76],w:[108,82],k:[124,74],f:[140,98]});          // assis incliné
+const CHILD=P({h:[74,95],s:[88,92],p:[126,82],e:[66,98],w:[46,98],k:[104,97],f:[132,98]});
+const TUCK=P({h:[52,80],s:[64,88],p:[100,96],e:[84,82],w:[104,80],k:[92,70],f:[116,66]});
+function mod(base,ch){ const r=JSON.parse(JSON.stringify(base)); for(const k in ch){ if(["e","w","k","f"].includes(k)){ r[k+"1"]=ch[k]; r[k+"2"]=ch[k]; } else r[k]=ch[k]; } return r; }
+
+// ---------- catalogue des exercices ----------
+const EX={
+ resp:{nom:"Respiration ventrale + transverse",lvl:"Échauffement",zone:"Sangle profonde",
+  A:mod(SUP,{m:[80,93]}),B:mod(SUP,{m:[80,97]}),
+  how:["Allongé sur le dos, genoux pliés, pieds à plat.","Inspirez par le nez : le ventre se gonfle.","Expirez lentement par la bouche en rentrant le nombril vers la colonne, comme pour fermer un pantalon serré."],
+  souffle:"Expiration longue, 2 fois plus longue que l'inspiration.",err:"Creuser le bas du dos ou forcer sur la nuque.",easy:"Une main sur le ventre pour sentir le mouvement.",hard:"Tenir le nombril rentré 5 s en respirant normalement."},
+ bascule:{nom:"Bascule du bassin",lvl:"Échauffement",zone:"Bas du dos, transverse",
+  A:SUP,B:mod(SUP,{p:[100,93],k1:[119,72],k2:[119,72],m:[80,97]}),arrow:[[104,104],[104,90]],
+  how:["Allongé, genoux pliés.","Plaquez doucement le bas du dos au sol en basculant le bassin (le pubis remonte).","Relâchez, puis recommencez lentement."],
+  souffle:"Expirez en plaquant, inspirez en relâchant.",err:"Décoller les fesses ou pousser avec les pieds.",easy:"Mouvement plus petit.",hard:"Tenir 3 s en position plaquée."},
+ deadbug:{nom:"Dead bug (bras-jambe opposés)",lvl:"Débutant",zone:"Grand droit, transverse",
+  A:mod(TABLE,{e:[60,74],w:[60,54],e1:[60,74],w1:[60,54],e2:[60,74],w2:[60,54]}),
+  B:mod(TABLE,{e1:[60,74],w1:[60,54],e2:[39,94],w2:[18,94],k1:[124,90],f1:[150,96]}),
+  how:["Sur le dos, bras tendus vers le plafond, genoux à 90° au-dessus des hanches.","Descendez un bras derrière la tête et la jambe opposée vers l'avant, sans toucher le sol.","Revenez au centre et changez de côté."],
+  souffle:"Expirez en allongeant, inspirez en revenant.",err:"Le bas du dos qui se cambre : réduisez l'amplitude.",easy:"Ne bougez que les jambes, talon qui frôle le sol.",hard:"Mouvement plus lent, 3 s pour descendre."},
+ curlup:{nom:"Crunch partiel (curl-up)",lvl:"Débutant",zone:"Grand droit",
+  A:mod(SUP,{e:[68,86],w:[76,90]}),B:mod(SUP,{h:[52,79],s:[64,86],e:[73,78],w:[82,84],m:[83,92]}),arrow:[[50,72],[56,64]],
+  how:["Sur le dos, genoux pliés, mains croisées sur la poitrine.","Décollez seulement la tête et le haut des omoplates, le regard vers les genoux.","Redescendez lentement sans relâcher le ventre."],
+  souffle:"Expirez en montant, inspirez en descendant.",err:"Tirer sur la nuque ou monter jusqu'à s'asseoir.",easy:"Mains sur les cuisses, qui glissent vers les genoux.",hard:"Tenir 2 s en haut."},
+ planche_g:{nom:"Planche sur les genoux",lvl:"Débutant",zone:"Gainage complet",
+  A:PLK_G,B:mod(PLK_G,{p:[98,85]}),iso:true,
+  how:["Sur les avant-bras, coudes sous les épaules, genoux au sol.","Alignez tête, dos et cuisses : une ligne droite des épaules aux genoux.","Serrez les fessiers et rentrez le nombril."],
+  souffle:"Respirez en continu, sans jamais bloquer.",err:"Fesses trop hautes ou dos qui s'affaisse.",easy:"Séries de 10 s avec micro-pauses.",hard:"Passer à la planche complète."},
+ planche:{nom:"Planche complète",lvl:"Intermédiaire",zone:"Gainage complet",
+  A:PLK,B:mod(PLK,{p:[95,82]}),iso:true,
+  how:["Sur les avant-bras et la pointe des pieds.","Corps gainé en ligne droite, du talon à la tête.","Regard vers le sol, nuque dans l'axe."],
+  souffle:"Respirez calmement, petites expirations.",err:"Bassin qui tombe : reposez les genoux au sol.",easy:"Revenir sur les genoux en cours de série.",hard:"Allonger le temps de 5 s par semaine."},
+ lat_g:{nom:"Planche latérale sur les genoux",lvl:"Débutant",zone:"Obliques",side:true,
+  A:LAT_G,B:mod(LAT_G,{p:[96,86]}),iso:true,
+  how:["Couché sur le côté, coude sous l'épaule, genoux pliés.","Soulevez le bassin pour aligner épaule, hanche et genou.","Main libre sur la hanche. Faites les deux côtés."],
+  souffle:"Respirez en continu.",err:"Hanche qui recule ou épaule qui s'enfonce.",easy:"Tenir 10 s, relâcher, recommencer.",hard:"Passer jambes tendues."},
+ lat:{nom:"Planche latérale complète",lvl:"Intermédiaire",zone:"Obliques",side:true,
+  A:LAT,B:mod(LAT,{p:[98,84]}),iso:true,
+  how:["Sur le coude et le bord des pieds, jambes tendues l'une sur l'autre.","Bassin haut, corps en ligne droite.","Faites les deux côtés."],
+  souffle:"Respirez en continu.",err:"Bassin qui descend.",easy:"Pied du dessus posé devant l'autre.",hard:"Lever le bras du dessus vers le plafond."},
+ birddog:{nom:"Bird dog (quadrupédie)",lvl:"Débutant",zone:"Lombaires, gainage",
+  A:QUAD,B:mod(QUAD,{e1:[40,62],w1:[20,60],k2:[124,64],f2:[150,64]}),
+  how:["À quatre pattes, mains sous les épaules, genoux sous les hanches.","Tendez un bras devant et la jambe opposée derrière, à l'horizontale.","Revenez et changez de côté, sans bouger le bassin."],
+  souffle:"Expirez en tendant, inspirez en revenant.",err:"Lever la jambe trop haut et cambrer.",easy:"Ne tendez que la jambe.",hard:"Tenir 3 s bras et jambe tendus."},
+ pont:{nom:"Pont fessier",lvl:"Débutant",zone:"Fessiers, lombaires",
+  A:SUP,B:mod(SUP,{p:[100,78],k:[124,72],k1:[124,72],k2:[124,72],m:[80,88]}),arrow:[[108,104],[108,84]],
+  how:["Sur le dos, genoux pliés, pieds à plat largeur de hanches.","Poussez dans les talons pour monter le bassin jusqu'à aligner épaules, hanches et genoux.","Redescendez vertèbre par vertèbre."],
+  souffle:"Expirez en montant, inspirez en descendant.",err:"Trop cambrer en haut.",easy:"Amplitude réduite.",hard:"Tenir 3 s en haut."},
+ heeltap:{nom:"Talons touchés",lvl:"Débutant",zone:"Bas des abdos",
+  A:TABLE,B:mod(TABLE,{k1:[106,72],f1:[130,96]}),
+  how:["Sur le dos, jambes en table (genoux à 90°).","Descendez un talon jusqu'à frôler le sol, genou toujours plié.","Remontez et alternez."],
+  souffle:"Expirez en descendant le talon.",err:"Le bas du dos qui décolle.",easy:"Pied posé franchement au sol.",hard:"Descendre les deux talons ensemble."},
+ revcrunch:{nom:"Relevé de bassin doux",lvl:"Débutant +",zone:"Bas des abdos",
+  A:TABLE,B:mod(TABLE,{p:[98,93],k:[84,64],k1:[84,64],k2:[84,64],f:[106,58],f1:[106,58],f2:[106,58]}),
+  how:["Sur le dos, jambes en table, bras le long du corps.","Ramenez les genoux vers la poitrine en décollant légèrement le bassin.","Redescendez lentement en contrôlant."],
+  souffle:"Expirez en ramenant, inspirez en redescendant.",err:"Élan ou jambes qui tombent.",easy:"Mouvement plus court.",hard:"Pause 1 s en haut."},
+ russe:{nom:"Rotation russe facile",lvl:"Débutant +",zone:"Obliques",
+  A:SEAT,B:mod(SEAT,{e:[90,84],w:[98,96]}),
+  how:["Assis, buste incliné vers l'arrière, pieds au sol.","Mains jointes, tournez les épaules d'un côté puis de l'autre.","Le bassin reste immobile."],
+  souffle:"Expirez à chaque rotation.",err:"Arrondir le dos ou tourner seulement les bras.",easy:"Buste plus droit.",hard:"Pieds décollés du sol."},
+ climber:{nom:"Mountain climber lent",lvl:"Intermédiaire",zone:"Gainage dynamique",
+  A:HIGH,B:mod(HIGH,{k1:[90,88],f1:[106,92]}),
+  how:["En planche sur les mains, bras tendus.","Ramenez un genou vers la poitrine, lentement.","Reposez le pied et alternez, le bassin reste bas."],
+  souffle:"Expirez à chaque genou ramené.",err:"Fesses qui montent.",easy:"Mains sur une chaise ou un banc.",hard:"Rythme un peu plus soutenu."},
+ tuck:{nom:"Gainage groupé (hollow genoux)",lvl:"Intermédiaire",zone:"Grand droit",
+  A:TUCK,B:mod(TUCK,{s:[63,87],h:[51,79]}),iso:true,
+  how:["Sur le dos, décollez les épaules, genoux ramenés, bras tendus vers les genoux.","Plaquez le bas du dos au sol.","Tenez la position."],
+  souffle:"Respirez en petites expirations, sans bloquer.",err:"Bas du dos qui décolle.",easy:"Pieds posés au sol.",hard:"Jambes un peu plus tendues."},
+ chatvache:{nom:"Chat-vache",lvl:"Retour au calme",zone:"Mobilité du dos",
+  A:mod(QUAD,{m:[80,54],h:[48,64]}),B:mod(QUAD,{m:[80,72],h:[44,54]}),
+  how:["À quatre pattes.","Arrondissez le dos en rentrant le ventre (chat), puis creusez doucement en regardant devant (vache).","Mouvement lent, sans forcer."],
+  souffle:"Expirez en arrondissant, inspirez en creusant.",err:"Aller trop loin en cambrure.",easy:"Petite amplitude.",hard:"—"},
+ enfant:{nom:"Posture de l'enfant",lvl:"Retour au calme",zone:"Étirement du dos",
+  A:CHILD,B:mod(CHILD,{m:[107,84]}),iso:true,
+  how:["À genoux, fesses sur les talons.","Allongez le buste vers l'avant, bras tendus devant.","Relâchez les épaules et respirez dans le dos."],
+  souffle:"Respiration lente et profonde.",err:"—",easy:"Coussin sous les fesses ou le front.",hard:"—"}
+};
+
+// ---------- dessin ----------
+const LIMBS=[["s","e2","w2","far"],["p","k2","f2","far"],["p","k1","f1","near"],["s","e1","w1","near"]];
+function lerp(a,b,t){ return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]; }
+function poseAt(ex,t){ const A=EX[ex].A,B=EX[ex].B,r={}; for(const k in A) r[k]=lerp(A[k],B[k]||A[k],t); return r; }
+function figSVG(id,cls){ return `<svg class="fig ${cls||""}" viewBox="0 0 170 112" data-ex="${id}" role="img" aria-label="${EX[id].nom}"><line class="floor" x1="4" y1="${FLOOR+1}" x2="166" y2="${FLOOR+1}"/><g class="body"></g></svg>`; }
+function drawFig(svg,pose,flip){
+  const g=svg.querySelector(".body"); const f=v=>v.toFixed(1);
+  let h="";
+  const line=(a,b,c,cls)=>`<polyline class="${cls}" points="${f(pose[a][0])},${f(pose[a][1])} ${f(pose[b][0])},${f(pose[b][1])} ${f(pose[c][0])},${f(pose[c][1])}"/>`;
+  h+=line(...LIMBS[0])+line(...LIMBS[1]);
+  // dos courbe s → m → p
+  const s=pose.s,m=pose.m,p=pose.p; const cx=2*m[0]-(s[0]+p[0])/2, cy=2*m[1]-(s[1]+p[1])/2;
+  h+=`<path class="near" d="M${f(s[0])},${f(s[1])} Q${f(cx)},${f(cy)} ${f(p[0])},${f(p[1])}"/>`;
+  h+=`<line class="near" x1="${f(s[0])}" y1="${f(s[1])}" x2="${f((s[0]+pose.h[0])/2)}" y2="${f((s[1]+pose.h[1])/2)}"/>`;
+  h+=line(...LIMBS[2])+line(...LIMBS[3]);
+  h+=`<circle class="head" cx="${f(pose.h[0])}" cy="${f(pose.h[1])}" r="7.5"/>`;
+  g.setAttribute("transform",flip?"translate(170,0) scale(-1,1)":"");
+  g.innerHTML=h;
+}
+function arrowSVG(ex){ const a=EX[ex].arrow; if(!a) return ""; return `<path class="arrow" d="M${a[0][0]},${a[0][1]} L${a[1][0]},${a[1][1]} M${a[1][0]-4},${a[1][1]+5} L${a[1][0]},${a[1][1]} L${a[1][0]+4},${a[1][1]+5}"/>`; }
+// boucle d'animation commune à toutes les figures visibles
+const PERIOD=2600;
+function animate(now){
+  document.querySelectorAll("svg.fig[data-ex]").forEach(svg=>{
+    if(!svg.getClientRects().length) return;
+    const ex=svg.dataset.ex; const iso=EX[ex].iso;
+    let t=(1-Math.cos(2*Math.PI*((now%PERIOD)/PERIOD)))/2;   // 0→1→0
+    if(svg.dataset.still) t=0;
+    drawFig(svg,poseAt(ex,iso?t*.6:t),svg.dataset.flip==="1");
+    if(!svg.querySelector(".arrow")&&EX[ex].arrow) svg.insertAdjacentHTML("beforeend",arrowSVG(ex));
+  });
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+
+// ---------- programme ----------
+const WARM=[["resp",45],["bascule",45]];
+const COOL=[["chatvache",45],["enfant",45]];
+const PHASES=[
+ {nom:"Phase 1 · Éveil",sem:[1,2],work:30,rest:30,tours:2,txt:"Apprendre les positions et la respiration. 30 s d'effort, 30 s de repos, 2 tours.",
+  S:{A:["deadbug","curlup","planche_g","pont"],B:["birddog","heeltap","lat_g","pont"],C:["deadbug","birddog","planche_g","heeltap"]}},
+ {nom:"Phase 2 · Fondations",sem:[3,4],work:35,rest:25,tours:3,txt:"Un exercice de plus et 3 tours. 35 s d'effort, 25 s de repos.",
+  S:{A:["deadbug","curlup","planche_g","heeltap","pont"],B:["birddog","lat_g","revcrunch","pont"],C:["deadbug","russe","planche_g","birddog"]}},
+ {nom:"Phase 3 · Gainage",sem:[5,6],work:40,rest:20,tours:3,txt:"Arrivée de la planche complète et du mountain climber. 40 s d'effort, 20 s de repos.",
+  S:{A:["deadbug","curlup","planche","revcrunch","pont"],B:["birddog","lat_g","heeltap","climber"],C:["tuck","russe","planche","birddog","pont"]}},
+ {nom:"Phase 4 · Consolidation",sem:[7,8],work:45,rest:15,tours:3,txt:"Versions complètes. 45 s d'effort, 15 s de repos.",
+  S:{A:["deadbug","curlup","planche","revcrunch","tuck"],B:["birddog","lat","climber","heeltap","pont"],C:["tuck","russe","planche","lat","birddog"]}}
+];
+function phaseOf(w){ return PHASES.find(p=>w>=p.sem[0]&&w<=p.sem[1]); }
+const PLAN=[]; for(let w=1;w<=8;w++){ const ph=phaseOf(w); ["A","B","C"].forEach((l,i)=>PLAN.push({id:`S${w}-${l}`,w,l,n:i+1,ph})); }
+
+// ---------- réglages & historique ----------
+const LS={get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }};
+let cfg=Object.assign({voix:true,bip:true,restPlus:false,easyMode:false},LS.get("abdos.cfg",{}));
+function hist(){ return LS.get("abdos.hist",[]); }
+function doneSet(){ return new Set(hist().map(x=>x.sid)); }
+function nextSession(){ const d=doneSet(); return PLAN.find(s=>!d.has(s.id))||PLAN[PLAN.length-1]; }
+
+function buildSteps(sess){
+  const ph=sess.ph; const rest=ph.rest+(cfg.restPlus?15:0); const work=ph.work;
+  const st=[{type:"prep",dur:8,ex:WARM[0][0],label:"Préparez-vous"}];
+  WARM.forEach(([e,d])=>st.push({type:"work",dur:d,ex:e,label:"Échauffement"}));
+  const list=ph.S[sess.l];
+  for(let t=1;t<=ph.tours;t++){
+    list.forEach((e,i)=>{
+      const sides=EX[e].side?[0,1]:[null];
+      sides.forEach(sd=>{
+        st.push({type:"rest",dur:(t===1&&i===0&&sd!==1)?15:rest,ex:e,flip:sd===1,label:"Repos"});
+        st.push({type:"work",dur:work,ex:e,flip:sd===1,side:sd,label:`Tour ${t}/${ph.tours}`});
+      });
+    });
+  }
+  st.push({type:"rest",dur:15,ex:COOL[0][0],label:"Repos"});
+  COOL.forEach(([e,d])=>st.push({type:"work",dur:d,ex:e,label:"Retour au calme"}));
+  return st;
+}
+function totalSec(st){ return st.reduce((a,s)=>a+s.dur,0); }
+function fmt(sec){ sec=Math.max(0,Math.round(sec)); return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0"); }
+function sideTxt(s){ return s.side===0?" — côté gauche":s.side===1?" — côté droit":""; }
+
+// ---------- rendu ----------
+const $=s=>document.querySelector(s);
+function esc(t){ return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function renderChips(){
+  const h=hist(); const n7=h.filter(x=>x.d>Date.now()-7*864e5).length; const d=doneSet().size;
+  $("#chips").innerHTML=`<span class="chip">${d}/24 séances faites</span><span class="chip a">${n7} cette semaine · objectif 3</span>`;
+}
+function renderPlan(){
+  const nx=nextSession(); const st=buildSteps(nx); const d=doneSet();
+  let h=`<div class="card next"><div class="small muted">Prochaine séance</div>
+    <h2>Semaine ${nx.w} · séance ${nx.l}</h2>
+    <div class="small muted">${nx.ph.nom} · ${fmt(totalSec(st))} min · ${nx.ph.S[nx.l].map(e=>EX[e].nom).join(", ")}</div>
+    <button class="go" onclick="openSession('${nx.id}')">▶ Voir et lancer la séance</button></div>
+    <div class="card">`;
+  PHASES.forEach(ph=>{
+    h+=`<div class="phase"><h3>${ph.nom} — semaines ${ph.sem[0]} et ${ph.sem[1]}</h3><p>${ph.txt}</p>`;
+    for(let w=ph.sem[0];w<=ph.sem[1];w++){
+      h+=`<div class="week"><b>Sem. ${w}</b>`+["A","B","C"].map(l=>{ const id=`S${w}-${l}`; return `<button class="sess ${d.has(id)?"done":""} ${id===nx.id?"cur":""}" onclick="openSession('${id}')">${d.has(id)?"✓ ":""}${l}</button>`; }).join("")+`</div>`;
+    }
+    h+=`</div>`;
+  });
+  h+=`<p class="small muted" style="margin:6px 0 0">Laissez au moins un jour entre deux séances. Si une séance a été difficile, refaites-la avant de passer à la suivante.</p></div>`;
+  $("#tab-plan").innerHTML=h;
+}
+function renderEx(){
+  const groups=[["Échauffement & retour au calme",["resp","bascule","chatvache","enfant"]],["Niveau débutant",["deadbug","curlup","planche_g","lat_g","birddog","pont","heeltap"]],["Pour progresser",["revcrunch","russe","planche","lat","climber","tuck"]]];
+  let h="";
+  groups.forEach(([t,ids])=>{ h+=`<h2 style="margin:6px 0 10px">${t}</h2><div class="exgrid" style="margin-bottom:16px">`+ids.map(id=>`<button class="ex" onclick="openEx('${id}')">${figSVG(id)}<div class="lvl">${EX[id].lvl} · ${EX[id].zone}</div><h4>${EX[id].nom}</h4></button>`).join("")+`</div>`; });
+  $("#tab-ex").innerHTML=h;
+}
+function renderTips(){
+  $("#tab-tips").innerHTML=`<div class="card"><h2>Les règles d'or</h2><ul class="tight">
+    <li><b>Ne bloquez jamais la respiration.</b> Expirez pendant l'effort, inspirez au retour. Sur les positions tenues, respirez en petites expirations régulières.</li>
+    <li><b>La qualité avant la durée.</b> Dès que la position se dégrade (dos qui se creuse, nuque qui tire), arrêtez l'exercice et reprenez au tour suivant.</li>
+    <li><b>Le bas du dos reste protégé.</b> Sur le dos, il reste en contact avec le sol ; en planche, le bassin ne s'affaisse pas.</li>
+    <li><b>3 séances par semaine</b>, avec un jour de repos entre deux. Les abdos progressent aussi pendant le repos.</li>
+    <li><b>Progressez par étapes.</b> Passez à la phase suivante quand vous terminez les séances sans perdre la forme.</li>
+    <li><b>Le ventre plat se joue aussi ailleurs :</b> marche, sommeil et alimentation comptent autant que les exercices.</li></ul></div>
+    <div class="warn"><b>Sécurité.</b> Arrêtez en cas de douleur au dos ou à la nuque, de vertige ou d'essoufflement inhabituel. En cas de problème cardiaque ou respiratoire, de grossesse récente, de hernie ou d'opération récente, demandez l'avis d'un médecin avant de commencer. L'option « repos allongé » ajoute 15 s de récupération entre les exercices.</div>
+    <div class="card settings"><h2>Réglages du minuteur</h2>
+      <label><input type="checkbox" ${cfg.voix?"checked":""} onchange="setCfg('voix',this.checked)"> Annonce vocale des exercices</label>
+      <label><input type="checkbox" ${cfg.bip?"checked":""} onchange="setCfg('bip',this.checked)"> Bips des 3 dernières secondes</label>
+      <label><input type="checkbox" ${cfg.restPlus?"checked":""} onchange="setCfg('restPlus',this.checked)"> Repos allongé (+15 s entre les exercices)</label>
+      <button class="btn" onclick="if(confirm('Effacer l\\'historique des séances ?')){LS.set('abdos.hist',[]);renderAll();}">Réinitialiser l'historique</button></div>`;
+}
+function setCfg(k,v){ cfg[k]=v; LS.set("abdos.cfg",cfg); renderPlan(); }
+function renderAll(){ renderChips(); renderPlan(); renderEx(); renderTips(); }
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{ document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b)); ["plan","ex","tips"].forEach(t=>$("#tab-"+t).hidden=t!==b.dataset.tab); });
+
+// ---------- fiches ----------
+function openModal(h){ $("#sheet").innerHTML=h; $("#modal").hidden=false; }
+function closeModal(){ $("#modal").hidden=true; $("#sheet").innerHTML=""; }
+$("#modal").onclick=e=>{ if(e.target.id==="modal") closeModal(); };
+function openEx(id){ const x=EX[id];
+  openModal(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div class="small muted">${x.lvl} · ${x.zone}</div><h2>${x.nom}</h2></div><button class="btn" onclick="closeModal()">✕</button></div>
+    <div style="margin:10px 0">${figSVG(id)}</div>
+    <ol class="tight">${x.how.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>
+    <p style="margin:10px 0 4px"><b>🌬️ Souffle :</b> ${esc(x.souffle)}</p>
+    <p style="margin:4px 0"><b>⚠️ Erreur fréquente :</b> ${esc(x.err)}</p>
+    <p style="margin:4px 0"><b>➖ Plus facile :</b> ${esc(x.easy)}</p>
+    <p style="margin:4px 0"><b>➕ Plus difficile :</b> ${esc(x.hard)}</p>`); }
+function openSession(sid){ const s=PLAN.find(x=>x.id===sid); const st=buildSteps(s); const done=doneSet().has(sid);
+  const rows=[]; WARM.forEach(([e,d])=>rows.push([EX[e].nom,d+" s"]));
+  s.ph.S[s.l].forEach(e=>rows.push([EX[e].nom+(EX[e].side?" (gauche puis droite)":""),`${s.ph.tours} × ${s.ph.work} s`]));
+  COOL.forEach(([e,d])=>rows.push([EX[e].nom,d+" s"]));
+  openModal(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div class="small muted">${s.ph.nom}</div><h2>Semaine ${s.w} · séance ${s.l}</h2></div><button class="btn" onclick="closeModal()">✕</button></div>
+    <p class="small muted" style="margin:8px 0">${fmt(totalSec(st))} min · ${s.ph.work} s d'effort / ${s.ph.rest+(cfg.restPlus?15:0)} s de repos · ${s.ph.tours} tours${done?" · ✓ déjà faite":""}</p>
+    <div class="exgrid" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px">${s.ph.S[s.l].map(e=>`<div class="ex" style="padding:6px;cursor:pointer" onclick="openEx('${e}')">${figSVG(e)}<div class="small" style="margin-top:4px;font-weight:600">${EX[e].nom}</div></div>`).join("")}</div>
+    <ul class="steps">${rows.map(r=>`<li><span>${esc(r[0])}</span><span>${r[1]}</span></li>`).join("")}</ul>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn main" style="flex:1;padding:13px" onclick="closeModal();startPlayer('${sid}')">▶ Lancer la séance minutée</button>
+      ${done?"":`<button class="btn" onclick="markDone('${sid}',0);closeModal()">✓ Marquer comme faite</button>`}</div>`); }
+function markDone(sid,dur){ const h=hist(); h.push({d:Date.now(),sid,dur}); LS.set("abdos.hist",h.slice(-300)); renderAll(); }
+
+// ---------- lecteur minuté ----------
+let PL=null, wake=null, actx=null;
+function beep(f,ms){ if(!cfg.bip) return; try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const o=actx.createOscillator(),g=actx.createGain(); o.frequency.value=f; o.connect(g); g.connect(actx.destination); g.gain.setValueAtTime(.18,actx.currentTime); g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+ms/1000); o.start(); o.stop(actx.currentTime+ms/1000); }catch(e){} }
+function say(t){ if(!cfg.voix||!window.speechSynthesis) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="fr-FR"; u.rate=1; speechSynthesis.speak(u); }catch(e){} }
+async function lockWake(){ try{ if(navigator.wakeLock) wake=await navigator.wakeLock.request("screen"); }catch(e){} }
+function startPlayer(sid){
+  const s=PLAN.find(x=>x.id===sid); const st=buildSteps(s);
+  PL={sid,sess:s,steps:st,i:0,end:0,left:st[0].dur,paused:false,total:totalSec(st),startedAt:Date.now(),lastBeep:-1};
+  const p=$("#player"); p.hidden=false; document.body.style.overflow="hidden";
+  p.innerHTML=`<div class="ptop"><button class="btn" onclick="stopPlayer()">✕ Quitter</button><div class="pbar"><i id="pbar"></i></div><span class="small muted" id="prem"></span></div>
+    <div class="pmain"><div class="phase-lbl" id="plbl"></div><div class="pname" id="pname"></div>
+      <div class="pfig" id="pfig"></div><div class="ptime" id="ptime"></div><div class="pcue" id="pcue"></div>
+      <div class="pctrl"><button onclick="plJump(-1)" aria-label="Précédent">⏮</button><button class="play" id="pplay" onclick="plToggle()" aria-label="Pause">⏸</button><button onclick="plJump(1)" aria-label="Suivant">⏭</button></div></div>`;
+  lockWake(); plEnter(0); plTick();
+}
+function plEnter(i){
+  PL.i=i; const s=PL.steps[i]; PL.left=s.dur; PL.end=performance.now()+s.dur*1000; PL.lastBeep=-1;
+  const p=$("#player"); p.classList.toggle("rest",s.type!=="work");
+  const nxt=s.type==="work"?s:PL.steps[i+1]||s;
+  $("#plbl").textContent=s.type==="prep"?"Préparez-vous":s.type==="rest"?"Repos · prochain exercice":s.label;
+  $("#pname").textContent=EX[nxt.ex].nom+sideTxt(nxt);
+  $("#pfig").innerHTML=figSVG(nxt.ex); const svg=$("#pfig svg"); if(nxt.flip) svg.dataset.flip="1"; if(s.type!=="work") svg.dataset.still="";
+  $("#pcue").textContent=s.type==="work"?EX[s.ex].souffle:EX[nxt.ex].how[0];
+  if(s.type==="work"){ beep(880,250); say(EX[s.ex].nom+sideTxt(s)+", "+s.dur+" secondes"); }
+  else if(s.type==="rest"){ beep(520,200); say("Repos. Ensuite : "+EX[nxt.ex].nom+sideTxt(nxt)); }
+  else say("Séance semaine "+PL.sess.w+", "+PL.sess.l+". Premier exercice : "+EX[nxt.ex].nom);
+}
+function plTick(){
+  if(!PL) return;
+  if(!PL.paused){
+    const left=(PL.end-performance.now())/1000; PL.left=left;
+    const sec=Math.ceil(left);
+    if(sec<=3&&sec>=1&&sec!==PL.lastBeep){ PL.lastBeep=sec; beep(660,120); }
+    if(left<=0){ if(PL.i+1>=PL.steps.length){ plFinish(); return; } plEnter(PL.i+1); }
+  }
+  const done=PL.steps.slice(0,PL.i).reduce((a,s)=>a+s.dur,0)+(PL.steps[PL.i].dur-Math.max(0,PL.left));
+  $("#ptime").textContent=fmt(Math.ceil(Math.max(0,PL.left)));
+  $("#pbar").style.width=(100*done/PL.total).toFixed(1)+"%";
+  $("#prem").textContent="reste "+fmt(PL.total-done);
+  requestAnimationFrame(plTick);
+}
+function plToggle(){ if(!PL) return; PL.paused=!PL.paused; if(PL.paused){ PL.left=(PL.end-performance.now())/1000; $("#pplay").textContent="▶"; try{speechSynthesis.cancel();}catch(e){} } else { PL.end=performance.now()+PL.left*1000; $("#pplay").textContent="⏸"; } }
+function plJump(d){ if(!PL) return; const j=Math.min(PL.steps.length-1,Math.max(0,PL.i+d)); plEnter(j); if(PL.paused){ PL.left=PL.steps[j].dur; } }
+function plFinish(){
+  const dur=Math.round((Date.now()-PL.startedAt)/1000); const sid=PL.sid; const s=PL.sess; PL=null;
+  beep(990,400); say("Séance terminée. Bravo !");
+  const h=hist(); h.push({d:Date.now(),sid,dur}); LS.set("abdos.hist",h.slice(-300));
+  const nx=nextSession();
+  $("#player").innerHTML=`<div class="pmain done-box"><div class="big">🎉</div><div class="pname">Séance terminée</div>
+    <p class="muted">Semaine ${s.w} · séance ${s.l} · ${fmt(dur)} min</p>
+    <p>Prochaine : semaine ${nx.w} · séance ${nx.l}. Laissez au moins un jour de repos.</p>
+    <button class="btn main" style="padding:13px 22px" onclick="stopPlayer()">Retour au programme</button></div>`;
+  renderAll();
+}
+function stopPlayer(){ PL=null; try{speechSynthesis.cancel();}catch(e){} try{ wake&&wake.release(); }catch(e){} wake=null; $("#player").hidden=true; $("#player").innerHTML=""; document.body.style.overflow=""; renderAll(); }
+document.addEventListener("visibilitychange",()=>{ if(PL&&document.visibilityState==="visible") lockWake(); });
+renderAll();
+</script>
+</body>
+</html>

@@ -546,8 +546,8 @@ const GROUPES=[
    tuiles:["f:reglementation-surveillance","f:parole","entretien","reunion"]},
   {id:"sciences",emoji:"🎓",titre:"Sciences & mathématiques",sousTitre:"Statistiques et démonstrations",c1:"#123c3a",c2:"#2a8a7f",
    tuiles:["f:jamovi","f:zaremba-preuves"]},
-  {id:"bienetre",emoji:"🌿",titre:"Bien-être & corps",sousTitre:"Esprit apaisé, gainage et posture",c1:"#1f3d2e",c2:"#5a8a4a",
-   tuiles:["f:zen","transverse","assiette"]}
+  {id:"bienetre",emoji:"🌿",titre:"Bien-être & corps",sousTitre:"Esprit apaisé, abdos, gainage et posture",c1:"#1f3d2e",c2:"#5a8a4a",
+   tuiles:["f:zen","abdos","transverse","assiette"]}
 ];
 const FID_HORS_GROUPE=["mdc-office","ouvertures-degres"]; // sous-tuiles de la Franc-Maçonnerie
 const PAGE_GROUPE={coach:"anglais",plan8:"anglais",m1k:"anglais",p8conv:"anglais",p8prep:"anglais"};
@@ -679,8 +679,23 @@ function tuileAssiette(){ let h="";
         <div class="cta" style="color:#2f5d46">${n7>=3?`✅ Objectif atteint · prochaine : séance ${nx} →`:`Prochaine : séance ${nx} →`}</div>
       </div></a>`; }
   return h; }
-const TUILES_SPE={coach:tuileCoach,plan8:tuilePlan8,m1k:tuileM1K,p8conv:tuileP8Conv,entretien:tuileEntretien,reunion:tuileReunion,transverse:tuileTransverse,assiette:tuileAssiette};
-const TUILE_NOM={coach:"Coach 5 minutes",plan8:"Plan 8 semaines",m1k:"Les 1000 mots",p8conv:"Conversations IA",entretien:"Préparation entretien",reunion:"Prépa réunion",transverse:"Le Transverse",assiette:"Assiette à pied"};
+function tuileAbdos(){
+  // --- v73 : Abdos débutant — plan 8 semaines, exercices illustrés, séances minutées (sous-app ./abdos/) ---
+  let n7=0,nd=0,nx="S1-A";
+  try{ const hh=JSON.parse(localStorage.getItem("abdos.hist")||"[]"); n7=hh.filter(x=>x.d>Date.now()-7*864e5).length; const d=new Set(hh.map(x=>x.sid)); nd=d.size;
+    for(let w=1;w<=8&&nx==="S1-A"&&d.has("S1-A");w++) for(const l of "ABC"){ if(!d.has(`S${w}-${l}`)){ nx=`S${w}-${l}`; break; } } }catch(e){}
+  const m=nx.match(/S(\d)-(\w)/);
+  return `<a class="formation-card" href="./abdos/" style="text-decoration:none;color:inherit">
+      <div class="banner" style="background:linear-gradient(120deg,#1f3d2e,#b5632b)">
+        <div class="emoji">💪</div><h3>Abdos débutant</h3><p>Plan progressif de 8 semaines</p>
+      </div>
+      <div class="body">
+        <div class="meta">17 exercices illustrés · séances minutées de 11 à 21 min · ${nd}/24 faites</div>
+        <div class="progress-track" style="margin-bottom:10px"><div class="progress-fill" style="width:${Math.round(nd/24*100)}%;--accent:#b5632b;--accent-dark:#2f5d46"></div></div>
+        <div class="cta" style="color:#2f5d46">${n7>=3?"✅ 3 séances cette semaine · ":""}Prochaine : semaine ${m?m[1]:1}, séance ${m?m[2]:"A"} →</div>
+      </div></a>`; }
+const TUILES_SPE={abdos:tuileAbdos,coach:tuileCoach,plan8:tuilePlan8,m1k:tuileM1K,p8conv:tuileP8Conv,entretien:tuileEntretien,reunion:tuileReunion,transverse:tuileTransverse,assiette:tuileAssiette};
+const TUILE_NOM={abdos:"Abdos débutant",coach:"Coach 5 minutes",plan8:"Plan 8 semaines",m1k:"Les 1000 mots",p8conv:"Conversations IA",entretien:"Préparation entretien",reunion:"Prépa réunion",transverse:"Le Transverse",assiette:"Assiette à pied"};
 function tuile(t){ try{ return t.startsWith("f:")?tuileFormation(t.slice(2)):(TUILES_SPE[t]?TUILES_SPE[t]():""); }catch(e){ return ""; } }
 function tuileNom(t){ if(t.startsWith("f:")){ const f=FORMATIONS[t.slice(2)]; return f?f.titre.split(" — ")[0]:""; } return TUILE_NOM[t]||t; }
 function tuileGroupe(g){
@@ -3144,8 +3159,8 @@ function render(){
 }
 $("#burger").addEventListener("click",()=>{ $("#sidebar").classList.toggle("open"); document.body.classList.toggle("menu-open"); });
 $("#overlay").addEventListener("click",closeMenu);
-const APP_VERSION="v72";
-const APP_DATE="23 décembre 2026";
+const APP_VERSION="v73";
+const APP_DATE="26 décembre 2026";
 function showVersionBadge(){
   try{
     let b=document.getElementById("appver");
